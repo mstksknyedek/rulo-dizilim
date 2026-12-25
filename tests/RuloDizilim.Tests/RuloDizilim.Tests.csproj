@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../src/Ortak/Ortak.props" />
+  <!-- net472: atölyeye giden derleme. Linux'ta yalnızca net8.0 çalıştırılır: dotnet test -f net8.0 -->
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net472</TargetFrameworks>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CA1707;xUnit1026</NoWarn>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup><Using Include="Xunit" /></ItemGroup>
+  <ItemGroup><Content Include="yazi/*.png" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/RuloDizilim.Core/RuloDizilim.Core.csproj" />
+    <ProjectReference Include="../../src/RuloDizilim.Cli/RuloDizilim.Cli.csproj" />
+    <ProjectReference Include="../../src/RuloDizilim.Program/RuloDizilim.Program.csproj" />
+  </ItemGroup>
+</Project>

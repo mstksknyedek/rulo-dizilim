@@ -1,0 +1,2 @@
+# VBA, yalnız LF ile biten dosyayı doğru içeri almaz; CRLF aynen saklansın.
+*.bas -text

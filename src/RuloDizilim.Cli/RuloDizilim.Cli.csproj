@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Ortak/Ortak.props" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net8.0;net472</TargetFrameworks>
+    <AssemblyName>rulo-dizilim</AssemblyName>
+    <RollForward>LatestMajor</RollForward>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="../RuloDizilim.Core/RuloDizilim.Core.csproj" /></ItemGroup>
+</Project>

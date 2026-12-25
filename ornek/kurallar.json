@@ -1,0 +1,16 @@
+{
+  "malzemeler": [
+    {
+      "kod": "FOLYO", "ad": "Folyo", "boslukCm": 1, "tasmaCm": 0, "bindirmeCm": 1.5, "enDarKalanCm": 30,
+      "rulolar": [ { "enCm": 105 }, { "enCm": 127 }, { "enCm": 137 }, { "enCm": 152 } ]
+    },
+    {
+      "kod": "OWV", "ad": "One way vision", "boslukCm": 1, "bindirmeCm": 1.5,
+      "rulolar": [ { "enCm": 105 }, { "enCm": 152 }, { "enCm": 160 } ]
+    },
+    {
+      "kod": "BRANDA", "ad": "Branda", "boslukCm": 1, "bitisPayiCm": 4, "bindirmeCm": 1.5,
+      "rulolar": [ { "enCm": 160 }, { "enCm": 220 }, { "enCm": 320 } ]
+    }
+  ]
+}

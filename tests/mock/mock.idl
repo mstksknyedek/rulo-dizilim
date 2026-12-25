@@ -1,0 +1,26 @@
+// CorelDRAW'un cagri bicimini taklit eder: cift arayuz, tur kitapligi ve kati DispInvoke donusumu.
+import "oaidl.idl";
+import "ocidl.idl";
+[uuid(3B0E7A60-1C0B-4B51-9A55-0D6C0A5B1101), version(1.0)]
+library Mock
+{
+    importlib("stdole2.tlb");
+    typedef [uuid(3B0E7A60-1C0B-4B51-9A55-0D6C0A5B1102)] enum MockRange { mockCurrentPage = 1, mockSelection = 2 } MockRange;
+    typedef [uuid(3B0E7A60-1C0B-4B51-9A55-0D6C0A5B1103)] enum MockCompression { mockNone = 0, mockLzw = 7 } MockCompression;
+    [object, dual, oleautomation, uuid(3B0E7A60-1C0B-4B51-9A55-0D6C0A5B1104)]
+    interface IMockRect : IDispatch { [id(1)] HRESULT Nothing(); };
+    [object, dual, oleautomation, uuid(3B0E7A60-1C0B-4B51-9A55-0D6C0A5B1105)]
+    interface IMockBase : IDispatch
+    {
+        [id(1)] HRESULT GetBoundingBox([in, out] double* X, [in, out] double* Y, [in, out] double* W, [in, out] double* H, [in, defaultvalue(0)] VARIANT_BOOL Outline);
+    };
+    [object, dual, oleautomation, uuid(3B0E7A60-1C0B-4B51-9A55-0D6C0A5B1106)]
+    interface IMockDoc : IMockBase
+    {
+        [id(2)] HRESULT ExportBitmap([in] BSTR FileName, [in] long Filter, [in, defaultvalue(1)] MockRange Range, [in, defaultvalue(4)] long ImageType,
+            [in, defaultvalue(0)] long Width, [in, defaultvalue(0)] long Height, [in, defaultvalue(72)] long ResolutionX,
+            [in, defaultvalue(-1)] VARIANT_BOOL UseColorProfile, [in, defaultvalue(7)] MockCompression Compression,
+            [in, defaultvalue(0)] IMockRect* PaletteOptions, [in, defaultvalue(0)] IMockRect* ExportArea, [out, retval] BSTR* Result);
+        [id(3)] HRESULT Strict([in] BSTR FileName, [in] IMockRect* PaletteOptions, [out, retval] BSTR* Result);
+    };
+};

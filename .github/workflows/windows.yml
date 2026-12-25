@@ -1,0 +1,56 @@
+name: Windows
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Taklit CorelDRAW nesnesi (C++)
+        shell: cmd
+        working-directory: tests/mock
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          midl /nologo /env x64 /tlb mock.tlb /h mock_h.h /iid mock_i.c mock.idl || exit /b 1
+          cl /nologo /LD /EHsc /DUNICODE mock.cpp mock_i.c ole32.lib oleaut32.lib uuid.lib /Fe:mock.dll || exit /b 1
+      - name: Testler
+        env:
+          RD_MOCK: ${{ github.workspace }}\tests\mock\mock.dll
+        run: dotnet test tests/RuloDizilim.Tests
+      # Windows 7, 10 ve 11'e giden tek dosya
+      - name: Program
+        run: dotnet publish src/RuloDizilim.Program -c Release -f net472 -p:DebugType=none -o yayin
+      - name: Program aciliyor mu
+        shell: pwsh
+        run: |
+          # Yaninda baska dosya olmadan
+          mkdir tek | Out-Null; Copy-Item yayin/RuloDizilim.exe tek/
+          $p = Start-Process tek/RuloDizilim.exe -ArgumentList '--deneme','--penceresiz' -PassThru
+          $ok = $false
+          foreach ($i in 1..30) { Start-Sleep 1; try { if ((Invoke-RestMethod http://localhost:47818/api/kim) -like 'RuloDizilim *') { $ok = $true; break } } catch {} }
+          if (-not $ok) { throw 'Program cevap vermedi' }
+          $post = @{ Method = 'Post'; Headers = @{ 'X-Rulo' = '1' }; ContentType = 'application/json' }
+          $liste = (Invoke-RestMethod http://localhost:47818/api/basla).dosyalar
+          if ($liste.Count -ne 3) { throw 'Liste gelmedi' }
+          # Uc is birlikte
+          Invoke-RestMethod http://localhost:47818/api/ac @post -Body (ConvertTo-Json @($liste.id)) | Out-Null
+          do { Start-Sleep 1; $d = Invoke-RestMethod http://localhost:47818/api/durum } while ($d.durum -eq 'aciliyor')
+          if ($d.dosyalar.Count -ne 3) { throw "Birlikte acilmadi: $($d.hata)" }
+          $cevap = @{}; foreach ($i in $d.isler) { $cevap[$i.id] = if ($i.oneri) { $i.oneri } else { 'BRANDA' } }
+          $istek = @{ cevap = $cevap; dpi = @{ FOLYO = 72; BRANDA = 50; OWV = 72; KUMLAMA = 72 } } | ConvertTo-Json
+          Invoke-RestMethod http://localhost:47818/api/kaydet @post -Body $istek | Out-Null
+          do { Start-Sleep 1; $b = (Invoke-RestMethod http://localhost:47818/api/durum).baski } while ($b.durum -eq 'yapiliyor')
+          $p.Refresh(); Write-Host "Baski dosyasi: $($b.durum) $($b.hata), $($b.dosyalar.Count) dosya, en cok $([int]($p.PeakWorkingSet64 / 1MB)) MB bellek, $([int]$p.TotalProcessorTime.TotalSeconds) sn islemci"
+          if ($b.durum -ne 'tamam') { throw 'Baski dosyasi yapilamadi' }
+          Stop-Process $p
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RuloDizilim
+          path: tek/RuloDizilim.exe

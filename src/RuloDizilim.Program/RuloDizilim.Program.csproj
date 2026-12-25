@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Ortak/Ortak.props" />
+  <!-- Operatör programı. Atölyeye giden dosya net472'dir: Windows 7, 10 ve 11'de çalışır. net8.0, testler ve deneme kipi Linux'ta da çalışsın diyedir. -->
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net472</TargetFrameworks>
+    <AssemblyName>RuloDizilim</AssemblyName>
+    <RootNamespace>RuloDizilim.Program</RootNamespace>
+    <OutputType>WinExe</OutputType>
+    <StartupObject>RuloDizilim.Program.Start</StartupObject>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <SatelliteResourceLanguages>tr</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../RuloDizilim.Core/RuloDizilim.Core.csproj" />
+    <ProjectReference Include="../RuloDizilim.Cli/RuloDizilim.Cli.csproj" />
+    <EmbeddedResource Include="ekran.html" LogicalName="ekran.html" />
+    <!-- Harf tanıyan ağın ağırlıkları; tools/harf/egit.py üretir -->
+    <EmbeddedResource Include="harf.bin" LogicalName="harf.bin" />
+    <!-- Barlow Semi Condensed, SIL Open Font License (yazi/OFL.txt) -->
+    <EmbeddedResource Include="yazi/*" LogicalName="yazi/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <!-- Tek dosya: kitaplıklar exe'nin içine konur, Loader.cs oradan yükler. -->
+  <Target Name="TekDosya" AfterTargets="ResolveAssemblyReferences" BeforeTargets="PrepareResourceNames;SplitResourcesByCulture;CoreCompile" Condition="'$(TargetFramework)' == 'net472'">
+    <ItemGroup>
+      <EmbeddedResource Include="@(ReferenceCopyLocalPaths)" Condition="('%(Extension)' == '.dll' or '%(Extension)' == '.exe') and '%(ReferenceCopyLocalPaths.DestinationSubDirectory)' == ''" LogicalName="dll/%(Filename)" WithCulture="false" Type="Non-Resx" />
+    </ItemGroup>
+  </Target>
+</Project>

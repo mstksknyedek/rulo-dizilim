@@ -1,0 +1,12 @@
+bin/
+obj/
+cikti/
+*.user
+.vs/
+yayin/
+tests/mock/mock.*lb
+tests/mock/mock.dll
+tests/mock/mock.exp
+tests/mock/*.obj
+tests/mock/mock_*
+tests/mock/dlldata.c
